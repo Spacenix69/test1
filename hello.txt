@@ -2,3 +2,42 @@ C0{yV#cqo^;VaeNR8kQ+    zaki
 ty]Q)DK^bsU:XR:zqv/9    Fat 
 :uJmc1\Ez&=tW*v#!j>t    lazy 
 *=eTkVK=h&39b5K^W.dE    l-lab
+
+pipeline {
+agent any
+environment {
+TOMCAT_URL = &#39;http://localhost:8080/manager/text&#39;
+TOMCAT_USER = credentials(&#39;tomcat-deploy-cred&#39;) // Jenkins stored credentials ID
+WAR_FILE = &#39;target/assignment-9-0.0.1-SNAPSHOT.war&#39;
+}
+stages {
+stage(&#39;Checkout&#39;) {
+steps {
+git branch: &#39;master&#39;, url: &#39;https://github.com/Big-Thunder/assignment-9.git&#39;
+}
+}
+stage(&#39;Build&#39;) {
+steps {
+// Maven build
+bat &#39;mvn clean package&#39;
+}
+}
+stage(&#39;Deploy to Tomcat&#39;) {
+steps {
+// Deploy WAR to Tomcat
+deploy adapters: [tomcat9(credentialsId: &#39;tomcat-deploy-cred&#39;, path: &#39;&#39;, url: &quot;${TOMCAT_URL}&quot;)],
+contextPath: &#39;myapp&#39;,
+war: &quot;${WAR_FILE}&quot;
+}
+}
+}
+
+post {
+success {
+echo &#39;Deployment Successful!&#39;
+}
+failure {
+echo &#39;Deployment Failed!&#39;
+}
+}
+}
